@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organization Survey</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #fff;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.8;
+            font-size: 1.1rem;
+        }
+
+        .survey-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .question-group {
+            margin-bottom: 30px;
+        }
+
+        .question-group:last-of-type {
+            margin-bottom: 40px;
+        }
+
+        .question-label {
+            display: block;
+            font-weight: 600;
+            color: #1a365d;
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+        }
+
+        .question-label .required {
+            color: #e53e3e;
+            margin-left: 4px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #3182ce;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.15);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .radio-group, .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .radio-option, .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: #f7fafc;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .radio-option:hover, .checkbox-option:hover {
+            background: #edf2f7;
+        }
+
+        .radio-option input, .checkbox-option input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #3182ce 0%, #2c5282 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(49, 130, 206, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .submit-btn.loading {
+            position: relative;
+            color: transparent;
+        }
+
+        .submit-btn.loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 24px;
+            height: 24px;
+            margin: -12px 0 0 -12px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .message {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background: #c6f6d5;
+            color: #22543d;
+            display: block;
+        }
+
+        .message.error {
+            background: #fed7d7;
+            color: #742a2a;
+            display: block;
+        }
+
+        .config-section {
+            background: #f7fafc;
+            border: 2px dashed #cbd5e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .config-section label {
+            display: block;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .config-section input {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.9rem;
+        }
+
+        .config-note {
+            font-size: 0.8rem;
+            color: #718096;
+            margin-top: 8px;
+        }
+
+        .success-screen {
+            text-align: center;
+            padding: 60px 40px;
+            display: none;
+        }
+
+        .success-screen.show {
+            display: block;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: #48bb78;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+        }
+
+        .success-icon svg {
+            width: 40px;
+            height: 40px;
+            stroke: #fff;
+        }
+
+        .success-screen h2 {
+            color: #22543d;
+            margin-bottom: 12px;
+        }
+
+        .success-screen p {
+            color: #4a5568;
+        }
+
+        .reset-btn {
+            margin-top: 24px;
+            padding: 12px 24px;
+            background: #edf2f7;
+            color: #4a5568;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: #e2e8f0;
+        }
+
+        @media (max-width: 600px) {
+            .survey-card {
+                padding: 24px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Organization Survey</h1>
+            <p>Please take a moment to answer the following questions</p>
+        </div>
+
+        <div class="survey-card">
+            <!-- Success Screen -->
+            <div class="success-screen" id="successScreen">
+                <div class="success-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                </div>
+                <h2>Thank You!</h2>
+                <p>Your response has been submitted successfully.</p>
+                <button class="reset-btn" onclick="resetForm()">Submit Another Response</button>
+            </div>
+
+            <!-- Survey Form -->
+            <form id="surveyForm">
+                <!-- Webhook Configuration -->
+                <div class="config-section">
+                    <label for="webhookUrl">n8n Webhook URL</label>
+                    <input type="url" id="webhookUrl" name="webhookUrl"
+                           placeholder="https://your-n8n-instance.com/webhook/..."
+                           required>
+                    <p class="config-note">Enter your n8n webhook URL to receive survey responses</p>
+                </div>
+
+                <div id="messageBox" class="message"></div>
+
+                <!-- Question 1: Name -->
+                <div class="question-group">
+                    <label class="question-label">
+                        What is your name?<span class="required">*</span>
+                    </label>
+                    <input type="text" name="name" required placeholder="Enter your full name">
+                </div>
+
+                <!-- Question 2: Email -->
+                <div class="question-group">
+                    <label class="question-label">
+                        What is your email address?<span class="required">*</span>
+                    </label>
+                    <input type="email" name="email" required placeholder="your@email.com">
+                </div>
+
+                <!-- Question 3: Organization Role -->
+                <div class="question-group">
+                    <label class="question-label">
+                        What is your role in the organization?<span class="required">*</span>
+                    </label>
+                    <select name="role" required>
+                        <option value="">Select your role...</option>
+                        <option value="Member">Member</option>
+                        <option value="Officer">Officer</option>
+                        <option value="Committee Chair">Committee Chair</option>
+                        <option value="Board Member">Board Member</option>
+                        <option value="Executive">Executive</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <!-- Question 4: Years of Membership -->
+                <div class="question-group">
+                    <label class="question-label">
+                        How long have you been a member?<span class="required">*</span>
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="membership_years" value="Less than 1 year" required>
+                            <span>Less than 1 year</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="membership_years" value="1-3 years">
+                            <span>1-3 years</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="membership_years" value="3-5 years">
+                            <span>3-5 years</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="membership_years" value="5-10 years">
+                            <span>5-10 years</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="membership_years" value="More than 10 years">
+                            <span>More than 10 years</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 5: Satisfaction -->
+                <div class="question-group">
+                    <label class="question-label">
+                        How satisfied are you with the organization?<span class="required">*</span>
+                    </label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="satisfaction" value="Very Satisfied" required>
+                            <span>Very Satisfied</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="satisfaction" value="Satisfied">
+                            <span>Satisfied</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="satisfaction" value="Neutral">
+                            <span>Neutral</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="satisfaction" value="Dissatisfied">
+                            <span>Dissatisfied</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="satisfaction" value="Very Dissatisfied">
+                            <span>Very Dissatisfied</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 6: Areas of Interest (Checkboxes) -->
+                <div class="question-group">
+                    <label class="question-label">
+                        Which activities are you interested in? (Select all that apply)
+                    </label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-option">
+                            <input type="checkbox" name="interests" value="Community Events">
+                            <span>Community Events</span>
+                        </label>
+                        <label class="checkbox-option">
+                            <input type="checkbox" name="interests" value="Educational Programs">
+                            <span>Educational Programs</span>
+                        </label>
+                        <label class="checkbox-option">
+                            <input type="checkbox" name="interests" value="Charitable Work">
+                            <span>Charitable Work</span>
+                        </label>
+                        <label class="checkbox-option">
+                            <input type="checkbox" name="interests" value="Social Gatherings">
+                            <span>Social Gatherings</span>
+                        </label>
+                        <label class="checkbox-option">
+                            <input type="checkbox" name="interests" value="Leadership Opportunities">
+                            <span>Leadership Opportunities</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question 7: Suggestions -->
+                <div class="question-group">
+                    <label class="question-label">
+                        Do you have any suggestions or feedback for the organization?
+                    </label>
+                    <textarea name="suggestions" placeholder="Share your thoughts, ideas, or feedback..."></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">Submit Response</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('surveyForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const messageBox = document.getElementById('messageBox');
+        const successScreen = document.getElementById('successScreen');
+
+        // Load saved webhook URL from localStorage
+        const savedWebhookUrl = localStorage.getItem('webhookUrl');
+        if (savedWebhookUrl) {
+            document.getElementById('webhookUrl').value = savedWebhookUrl;
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const webhookUrl = document.getElementById('webhookUrl').value.trim();
+
+            if (!webhookUrl) {
+                showMessage('Please enter your n8n webhook URL', 'error');
+                return;
+            }
+
+            // Save webhook URL for future use
+            localStorage.setItem('webhookUrl', webhookUrl);
+
+            // Collect form data
+            const formData = new FormData(form);
+            const data = {
+                timestamp: new Date().toISOString(),
+                name: formData.get('name'),
+                email: formData.get('email'),
+                role: formData.get('role'),
+                membership_years: formData.get('membership_years'),
+                satisfaction: formData.get('satisfaction'),
+                interests: formData.getAll('interests').join(', '),
+                suggestions: formData.get('suggestions') || ''
+            };
+
+            // Show loading state
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+            hideMessage();
+
+            try {
+                const response = await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    // Show success screen
+                    form.style.display = 'none';
+                    successScreen.classList.add('show');
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+            } catch (error) {
+                console.error('Submission error:', error);
+                showMessage(`Failed to submit: ${error.message}. Please check your webhook URL and try again.`, 'error');
+            } finally {
+                submitBtn.classList.remove('loading');
+                submitBtn.disabled = false;
+            }
+        });
+
+        function showMessage(text, type) {
+            messageBox.textContent = text;
+            messageBox.className = `message ${type}`;
+        }
+
+        function hideMessage() {
+            messageBox.className = 'message';
+        }
+
+        function resetForm() {
+            form.reset();
+            // Keep the webhook URL
+            const webhookUrl = localStorage.getItem('webhookUrl');
+            if (webhookUrl) {
+                document.getElementById('webhookUrl').value = webhookUrl;
+            }
+            form.style.display = 'block';
+            successScreen.classList.remove('show');
+            hideMessage();
+        }
+    </script>
+</body>
+</html>
